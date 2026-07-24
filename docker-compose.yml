@@ -1,0 +1,57 @@
+version: "3.9"
+
+services:
+  # ============ PostgreSQL 16 + pgvector ============
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: smartcs-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+      POSTGRES_DB: smart_cs
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============ Redis 7 ============
+  redis:
+    image: redis:7-alpine
+    container_name: smartcs-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============ Langfuse 可观测性平台 ============
+  langfuse:
+    image: langfuse/langfuse:2
+    container_name: smartcs-langfuse
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres123@postgres:5432/langfuse
+      NEXTAUTH_SECRET: smartcs-langfuse-secret-change-in-prod
+      SALT: smartcs-langfuse-salt-change-in-prod
+      NEXTAUTH_URL: http://localhost:3000
+      TELEMETRY_ENABLED: "false"
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
+  redis_data:
