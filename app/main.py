@@ -18,6 +18,9 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+from app.core.exceptions import register_exception_handlers
+register_exception_handlers(app)
+
 from app.api.auth import router as auth_router
 app.include_router(auth_router)
 
