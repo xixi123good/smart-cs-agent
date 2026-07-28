@@ -8,8 +8,11 @@ from app.core.middleware import RequestTracingMiddleware
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from app.core.redis import init_redis, close_redis
     print(f"[SmartCS-Agent] 启动 | 环境: {settings.APP_ENV}")
+    await init_redis()
     yield
+    await close_redis()
     print("[SmartCS-Agent] 已关闭")
 
 
