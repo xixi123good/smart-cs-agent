@@ -2,6 +2,8 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from app.core.config import settings
+from app.core.logging import setup_logging
+from app.core.middleware import RequestTracingMiddleware
 
 
 @asynccontextmanager
@@ -18,11 +20,15 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+setup_logging(debug=settings.DEBUG)
+app.add_middleware(RequestTracingMiddleware)
+
 from app.core.exceptions import register_exception_handlers
 register_exception_handlers(app)
 
 from app.api.auth import router as auth_router
 app.include_router(auth_router)
+
 
 @app.get("/health", tags=["系统"])
 async def health_check():
