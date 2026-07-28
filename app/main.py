@@ -32,6 +32,9 @@ register_exception_handlers(app)
 from app.api.auth import router as auth_router
 app.include_router(auth_router)
 
+from app.api.knowledge import router as knowledge_router
+app.include_router(knowledge_router)
+
 
 @app.get("/health", tags=["系统"])
 async def health_check():
