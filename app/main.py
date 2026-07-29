@@ -44,10 +44,8 @@ app.include_router(admin_router)
 from app.api.approval import router as approval_router
 app.include_router(approval_router)
 
-
-@app.get("/health", tags=["系统"])
-async def health_check():
-    return {"status": "healthy", "service": settings.APP_NAME}
+from app.core.health import router as health_router
+app.include_router(health_router)
 
 
 @app.get("/", tags=["系统"])
