@@ -1,0 +1,17 @@
+[
+  {"question": "如何创建项目看板？", "expected_intent": "knowledge", "keywords": ["看板", "导航"]},
+  {"question": "数据导出支持哪些格式？", "expected_intent": "knowledge", "keywords": ["Excel", "CSV"]},
+  {"question": "退款政策是什么？", "expected_intent": "knowledge", "keywords": ["退款", "7天"]},
+  {"question": "怎么邀请团队成员？", "expected_intent": "knowledge", "keywords": ["邀请", "邮箱"]},
+  {"question": "忘记密码怎么办？", "expected_intent": "knowledge", "keywords": ["密码", "邮箱"]},
+  {"question": "帮我查一下订单状态", "expected_intent": "service", "keywords": ["订单"]},
+  {"question": "我的订单到哪了？", "expected_intent": "service", "keywords": ["订单"]},
+  {"question": "帮我创建一个工单", "expected_intent": "service", "keywords": ["工单"]},
+  {"question": "计算一下退款金额", "expected_intent": "service", "keywords": ["退款"]},
+  {"question": "我要退款", "expected_intent": "service", "keywords": ["退款"]},
+  {"question": "转人工客服", "expected_intent": "escalation", "keywords": ["人工"]},
+  {"question": "我要找真人投诉", "expected_intent": "escalation", "keywords": ["人工", "投诉"]},
+  {"question": "你好", "expected_intent": "chitchat", "keywords": ["你好"]},
+  {"question": "谢谢你的帮助", "expected_intent": "chitchat", "keywords": []},
+  {"question": "智云平台是做什么的？", "expected_intent": "knowledge", "keywords": ["智云"]}
+]
