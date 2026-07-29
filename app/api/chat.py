@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.core.security import get_current_user
 from app.models.user import User
-from app.agent.supervisor import process_message
+from app.observability.tracer import traced_process
 
 router = APIRouter(prefix="/api/chat", tags=["对话"])
 
@@ -23,7 +23,7 @@ async def send_message(
     current_user: User = Depends(get_current_user),
 ):
     conv_id = req.conversation_id or str(uuid.uuid4())
-    result = await process_message(
+    result = await traced_process(
         user_message=req.message,
         user_id=str(current_user.id),
         conversation_id=conv_id,

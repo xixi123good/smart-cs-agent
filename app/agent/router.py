@@ -18,7 +18,7 @@ ROUTER_PROMPT = """你是意图分类器。根据用户消息判断意图类别�
 
 async def classify_intent(message: str) -> str:
     # 关键词快速判断（优先级高于LLM）
-    service_keywords = ["订单", "查询", "工单", "退款", "退钱", "投诉", "创建"]
+    service_keywords = ["订单", "查询", "工单", "退款", "退钱", "投诉", "创建工单"]
     escalation_keywords = ["转人工", "人工客服", "真人", "经理"]
 
     for kw in escalation_keywords:
