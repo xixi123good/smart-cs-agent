@@ -4,6 +4,7 @@ from app.agent.tools.resilience import call_with_retry
 from app.agent.tools.service_tools import *  # 触发工具注册
 from app.agent.tools.knowledge_tool import *  # 触发工具注册
 from app.core.logging import get_logger
+from app.services.approval import create_approval
 
 logger = get_logger("agent.service")
 
@@ -47,5 +48,15 @@ async def handle_service(message: str) -> str:
         elif tool_name == "ticket_create":
             return f"工单已创建！\n工单号：{data['ticket_id']}\n状态：{data['status']}\n我们会尽快处理。"
         elif tool_name == "refund_calculate":
-            return f"退款计算结果：\n可退金额：¥{data['refund_amount']}\n适用政策：{data['policy']}"
+            amount = data['refund_amount']
+            if amount > 100:
+                # 大额退款需人工审批
+                await create_approval(
+                    action="refund",
+                    amount=amount,
+                    user_id="customer",
+                    reason=f"用户申请退款 ¥{amount}，政策：{data['policy']}",
+                )
+                return f"退款金额 ¥{amount} 超过100元，已提交人工审批，预计1个工作日内处理。\n适用政策：{data['policy']}"
+            return f"退款计算结果：\n可退金额：¥{amount}\n适用政策：{data['policy']}"
     return f"操作失败：{result.get('error', '未知错误')}"

@@ -41,6 +41,9 @@ app.include_router(chat_router)
 from app.api.admin import router as admin_router
 app.include_router(admin_router)
 
+from app.api.approval import router as approval_router
+app.include_router(approval_router)
+
 
 @app.get("/health", tags=["系统"])
 async def health_check():
