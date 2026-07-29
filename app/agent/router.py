@@ -17,16 +17,29 @@ ROUTER_PROMPT = """你是意图分类器。根据用户消息判断意图类别�
 
 
 async def classify_intent(message: str) -> str:
-    llm = get_llm(temperature=0.0)
+    # 关键词快速判断（优先级高于LLM）
+    service_keywords = ["订单", "查询", "工单", "退款", "退钱", "投诉", "创建"]
+    escalation_keywords = ["转人工", "人工客服", "真人", "经理"]
+
+    for kw in escalation_keywords:
+        if kw in message:
+            logger.info("intent_keyword", intent="escalation", keyword=kw)
+            return "escalation"
+    for kw in service_keywords:
+        if kw in message:
+            logger.info("intent_keyword", intent="service", keyword=kw)
+            return "service"
+
+    # 没有明确关键词时，走LLM判断
+    llm = get_llm(temperature=1.5)
     resp = await llm.ainvoke([
         SystemMessage(content=ROUTER_PROMPT),
         HumanMessage(content=message),
     ])
     intent = resp.content.strip().lower()
-    # 容错：如果LLM输出了多余内容，提取关键词
     for valid in ["knowledge", "service", "escalation", "chitchat"]:
         if valid in intent:
             logger.info("intent_classified", intent=valid)
             return valid
     logger.warning("intent_fallback", raw=intent)
-    return "knowledge"  # 默认走知识问答
+    return "knowledge"

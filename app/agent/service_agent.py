@@ -1,6 +1,8 @@
 """Service Agent：业务操作"""
 from app.agent.tools.registry import registry
 from app.agent.tools.resilience import call_with_retry
+from app.agent.tools.service_tools import *  # 触发工具注册
+from app.agent.tools.knowledge_tool import *  # 触发工具注册
 from app.core.logging import get_logger
 
 logger = get_logger("agent.service")
