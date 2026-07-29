@@ -1,4 +1,5 @@
 """Supervisor：统一调度"""
+from app.observability.metrics import metrics
 from app.agent.router import classify_intent
 from app.agent.knowledge_agent import handle_knowledge
 from app.agent.service_agent import handle_service
@@ -10,6 +11,8 @@ logger = get_logger("agent.supervisor")
 
 
 async def process_message(user_message: str, user_id: str, conversation_id: str) -> dict:
+    import time
+    start = time.time()
     """处理一条用户消息的完整流程"""
     logger.info("processing", user_id=user_id, message=user_message[:50])
 
@@ -35,4 +38,6 @@ async def process_message(user_message: str, user_id: str, conversation_id: str)
             answer += "\n\n（提示：以上回答仅供参考，如需进一步帮助请联系人工客服）"
 
     logger.info("done", intent=intent, answer_len=len(answer))
+    latency = int((time.time() - start) * 1000)
+    metrics.record(intent=intent, latency_ms=latency)
     return {"answer": answer, "intent": intent, "conversation_id": conversation_id}
