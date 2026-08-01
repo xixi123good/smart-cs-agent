@@ -14,7 +14,8 @@ INTENT_TOOL_MAP = {
     "查询": "order_query",
     "工单": "ticket_create",
     "投诉": "ticket_create",
-    "退款": "refund_calculate",
+    "申请退款": "refund_calculate",
+    "我要退款": "refund_calculate",
     "退钱": "refund_calculate",
 }
 
@@ -26,7 +27,7 @@ def pick_tool(message: str) -> str:
     return "order_query"  # 默认查订单
 
 
-async def handle_service(message: str) -> str:
+async def handle_service(message: str, user_id: str = "") -> str:
     tool_name = pick_tool(message)
     logger.info("service_dispatch", tool=tool_name)
 
@@ -38,25 +39,40 @@ async def handle_service(message: str) -> str:
         title=message[:50],
         description=message,
         query=message,
+        user_id=user_id,
     )
 
     if result.get("success"):
         data = result["data"]
         # 格式化输出
         if tool_name == "order_query":
-            return f"您的订单 {data['order_id']}：\n状态：{data['status']}\n金额：¥{data['amount']}\n产品：{data['product']}"
+            orders = data.get("orders", [])
+            if not orders:
+                return data.get("message", "未找到相关订单")
+            lines = [data.get("message", "")]
+            for o in orders:
+                lines.append(f"  {o['order_no']} | {o['product']} | ¥{o['amount']} | {o['status']} | {o['created_at']}")
+            return "\n".join(lines)
         elif tool_name == "ticket_create":
-            return f"工单已创建！\n工单号：{data['ticket_id']}\n状态：{data['status']}\n我们会尽快处理。"
+            return f"工单已创建！\n工单号：{data['ticket_no']}\n状态：{data['status']}\n{data.get('message', '我们会尽快处理。')}"
+        elif tool_name == "ticket_query":
+            tickets = data.get("tickets", [])
+            if not tickets:
+                return data.get("message", "暂无工单记录")
+            lines = [data.get("message", "")]
+            for t in tickets:
+                lines.append(f"  {t['ticket_no']} | {t['title']} | {t['priority']} | {t['status']}")
+            return "\n".join(lines)
         elif tool_name == "refund_calculate":
-            amount = data['refund_amount']
+            amount = data.get('refund_amount', 0)
             if amount > 100:
                 # 大额退款需人工审批
                 await create_approval(
                     action="refund",
                     amount=amount,
-                    user_id="customer",
-                    reason=f"用户申请退款 ¥{amount}，政策：{data['policy']}",
+                    user_id=user_id or "customer",
+                    reason=f"用户申请退款 ¥{amount}，政策：{data.get('policy', '')}",
                 )
-                return f"退款金额 ¥{amount} 超过100元，已提交人工审批，预计1个工作日内处理。\n适用政策：{data['policy']}"
-            return f"退款计算结果：\n可退金额：¥{amount}\n适用政策：{data['policy']}"
+                return f"退款金额 ¥{amount} 超过100元，已提交人工审批，预计1个工作日内处理。\n{data.get('policy', '')}"
+            return f"退款计算结果：\n可退金额：¥{amount}\n{data.get('policy', '')}"
     return f"操作失败：{result.get('error', '未知错误')}"

@@ -1,4 +1,7 @@
 """文本向量化：BGE-M3"""
+import os
+os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"  # 国内镜像
+
 from typing import List
 from sentence_transformers import SentenceTransformer
 from app.core.logging import get_logger

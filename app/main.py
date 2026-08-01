@@ -11,6 +11,11 @@ async def lifespan(app: FastAPI):
     from app.core.redis import init_redis, close_redis
     print(f"[SmartCS-Agent] 启动 | 环境: {settings.APP_ENV}")
     await init_redis()
+    # 预加载 BGE-M3 嵌入模型（避免首次请求超时）
+    print("[Embedding] 预加载 BGE-M3 模型...")
+    from app.rag.embedder import get_embed_model
+    get_embed_model()
+    print("[Embedding] 模型就绪 ✓")
     yield
     await close_redis()
     print("[SmartCS-Agent] 已关闭")
@@ -46,6 +51,9 @@ app.include_router(approval_router)
 
 from app.core.health import router as health_router
 app.include_router(health_router)
+
+from app.rag.embedder import get_embed_model
+get_embed_model()
 
 
 @app.get("/", tags=["系统"])

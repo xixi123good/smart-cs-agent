@@ -23,11 +23,25 @@ async def process_message(user_message: str, user_id: str, conversation_id: str)
     if intent == "knowledge":
         answer = await handle_knowledge(user_message)
     elif intent == "service":
-        answer = await handle_service(user_message)
+        answer = await handle_service(user_message, user_id=user_id)
     elif intent == "escalation":
         answer = await handle_escalation(user_message)
     else:  # chitchat
-        answer = "你好！我是智云科技智能客服，有什么可以帮您的？您可以问我产品功能、退款政策，或者让我帮您查订单、建工单。"
+        from app.agent.llm import get_llm
+        llm = get_llm()
+        chitchat_prompt = (
+            "你是智云科技的智能客服助手，只负责智云协作平台相关的客户服务。\n"
+            "规则：\n"
+            "1. 如果用户打招呼、表示感谢、说再见等社交寒暄，给出简短友好的回应（1-2句话）。\n"
+            "2. 如果用户问了与智云科技产品/服务无关的问题（如养宠物、做饭、天气、娱乐等），"
+            "请礼貌拒绝并引导回业务，例如：'这个问题超出了我的服务范围哦~ 我是智云科技的客服助手，"
+            "可以帮您解答产品使用、订单查询、退款政策等问题，有什么需要吗？'\n"
+            "3. 绝对不要回答与智云科技业务无关的知识性问题。\n"
+            "4. 回复简短自然，不超过3句话。\n\n"
+            f"用户说：{user_message}"
+        )
+        resp = await llm.ainvoke(chitchat_prompt)
+        answer = resp.content
 
     # 3. 输出自检（闲聊跳过）
     if intent != "chitchat":
